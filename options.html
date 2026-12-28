@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Website Time Tracker settings</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/icon48.png" width="32" height="32" alt="">
+      <h1>Website Time Tracker settings</h1>
+    </header>
+
+    <p id="message" role="status" hidden></p>
+
+    <section>
+      <h2>Daily limits</h2>
+      <p>Get a notification when you have spent this long on a website in one day. The website is not blocked.</p>
+      <form id="limit-form">
+        <label>Website
+          <input id="limit-site" list="sites" placeholder="youtube.com" autocomplete="off" spellcheck="false" required>
+        </label>
+        <datalist id="sites"></datalist>
+        <label>Hours <input id="limit-hours" type="number" min="0" max="24" value="1" required></label>
+        <label>Minutes <input id="limit-minutes" type="number" min="0" max="59" value="0" required></label>
+        <button class="primary">Save limit</button>
+      </form>
+      <ul id="limits"></ul>
+      <p id="no-limits" class="muted">No limits yet.</p>
+    </section>
+
+    <section>
+      <h2>Pause when you are away</h2>
+      <p>The timer pauses after this long without mouse or keyboard use. Choose a longer time if you read long pages. Tabs playing sound keep counting.</p>
+      <label>Pause after
+        <select id="idle">
+          <option value="60">1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+          <option value="600">10 minutes</option>
+        </select>
+      </label>
+    </section>
+
+    <section>
+      <h2>Backup</h2>
+      <p>Your history is deleted if you remove the extension, so save a backup first. The file lists the websites you visited, so keep it private.</p>
+      <div class="buttons">
+        <button id="export">Save a backup</button>
+        <button id="import">Restore a backup…</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div id="confirm" hidden>
+        <span id="confirm-text"></span>
+        <div class="buttons">
+          <button id="confirm-no">Cancel</button>
+          <button id="confirm-yes" class="danger">Replace</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="muted">Version <span id="version"></span></footer>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

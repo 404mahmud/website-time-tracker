@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Website Time Tracker</title>
+  <link rel="stylesheet" href="common.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -11,11 +12,16 @@
     <div class="total"><span id="total">0s</span> total</div>
   </header>
 
-  <nav class="ranges" role="tablist">
-    <button role="tab" data-range="today" class="active">Today</button>
-    <button role="tab" data-range="week">Last 7 days</button>
-    <button role="tab" data-range="all">All time</button>
+  <nav class="ranges" aria-label="Period">
+    <button data-range="today" class="active" aria-pressed="true">Today</button>
+    <button aria-pressed="false" data-range="week">Last 7 days</button>
+    <button aria-pressed="false" data-range="all">All time</button>
   </nav>
+
+  <div id="chart-box" hidden>
+    <div id="tip" hidden></div>
+    <ul id="chart" aria-label="Time per day"></ul>
+  </div>
 
   <ol id="list"></ol>
   <p id="empty" hidden>No time recorded yet. Browse a little and check back.</p>
@@ -28,11 +34,13 @@
     </div>
   </div>
 
-  <footer>
+  <footer id="actions">
     <button id="reset-today" class="ghost">Reset today</button>
     <button id="reset-all" class="ghost danger-text">Reset everything</button>
+    <button id="open-settings" class="ghost">Settings</button>
   </footer>
 
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

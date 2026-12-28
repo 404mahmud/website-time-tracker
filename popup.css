@@ -1,39 +1,7 @@
-:root {
-  --bg: #ffffff;
-  --fg: #1f2328;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --track: #f1f3f5;
-  --bar: #3b82f6;
-  --bar-top: #2563eb;
-  --hover: #f6f7f9;
-  --danger: #dc2626;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1e1f22;
-    --fg: #e6e7ea;
-    --muted: #9aa0a6;
-    --line: #34363b;
-    --track: #2b2d31;
-    --bar: #60a5fa;
-    --bar-top: #93c5fd;
-    --hover: #26282c;
-    --danger: #f87171;
-  }
-}
-
-* { box-sizing: border-box; }
-
+/* Popup. Colours and buttons are in common.css. */
 body {
   width: 360px;
-  margin: 0;
-  padding: 14px 14px 10px;
-  background: var(--bg);
-  color: var(--fg);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 12px 14px 10px;
 }
 
 header {
@@ -46,17 +14,6 @@ header {
 h1 { font-size: 15px; margin: 0; font-weight: 600; }
 .total { color: var(--muted); }
 #total { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  border-radius: 6px;
-  padding: 4px 10px;
-}
-button:hover { background: var(--hover); }
 
 .ranges {
   display: flex;
@@ -83,10 +40,10 @@ button:hover { background: var(--hover); }
 
 .row {
   display: grid;
-  grid-template-columns: 18px 20px 1fr auto 22px;
+  grid-template-columns: 18px 20px 1fr 56px 22px;
   align-items: center;
   gap: 6px;
-  padding: 5px 4px;
+  padding: 3px 4px;
   border-radius: 6px;
 }
 .row:hover { background: var(--hover); }
@@ -101,9 +58,8 @@ button:hover { background: var(--hover); }
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+.label { overflow: hidden; text-overflow: ellipsis; }
 .live {
   width: 6px; height: 6px; border-radius: 50%;
   background: #22c55e; flex: none;
@@ -118,7 +74,7 @@ button:hover { background: var(--hover); }
 .bar { height: 100%; background: var(--bar); border-radius: 2px; }
 .row:first-child .bar { background: var(--bar-top); }
 
-.time { font-variant-numeric: tabular-nums; font-weight: 500; }
+.time { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; }
 
 .remove {
   border: none;
@@ -145,18 +101,53 @@ button:hover { background: var(--hover); }
   border: 1px solid var(--danger);
   border-radius: 8px;
 }
-#confirm[hidden] { display: none; }
 .confirm-buttons { display: flex; gap: 6px; flex: none; }
-
-.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.danger:hover { background: var(--danger); filter: brightness(1.1); }
-.danger-text { color: var(--danger); }
 
 footer {
   display: flex;
-  justify-content: space-between;
+  gap: 6px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 .ghost { font-size: 12px; }
+#open-settings { margin-left: auto; }
+
+.limit { color: var(--muted); font-size: 11px; flex: none; }
+.over .limit, .over .time { color: var(--danger); }
+
+/* Time per day, shown in the 7-day view. */
+#chart-box { position: relative; }
+#chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.day { text-align: center; border-radius: 6px; }
+.day:hover, .day:focus-visible { background: var(--hover); }
+.plot {
+  height: 62px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.peak { font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.column { width: 22px; background: var(--bar); border-radius: 4px 4px 0 0; }
+.weekday { font-size: 11px; color: var(--muted); }
+.day.today .weekday { color: var(--fg); font-weight: 600; }
+#tip {
+  position: absolute;
+  top: calc(100% - 4px);
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}

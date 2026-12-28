@@ -1,0 +1,55 @@
+/* Colours and controls shared by the popup and the settings page. */
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --track: #f1f3f5;
+  --bar: #3b82f6;
+  --bar-top: #2563eb;
+  --hover: #f6f7f9;
+  --danger: #dc2626;
+  --danger-fill: #dc2626;
+  --bar-fill: #2563eb;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22;
+    --fg: #e6e7ea;
+    --muted: #9aa0a6;
+    --line: #34363b;
+    --track: #2b2d31;
+    --bar: #60a5fa;
+    --bar-top: #93c5fd;
+    --hover: #26282c;
+    --danger: #f87171;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+button:hover { background: var(--hover); }
+:focus-visible { outline: 2px solid var(--bar); outline-offset: 1px; }
+
+.danger { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
+.danger:hover { background: var(--danger-fill); filter: brightness(1.1); }
+.danger-text { color: var(--danger); }

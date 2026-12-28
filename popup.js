@@ -3,41 +3,14 @@
 const RANGE_LABELS = { today: 'today', week: 'the last 7 days', all: 'all time' };
 const TOP_N = 10;
 
-let state = { days: {}, current: null, offset: 0 }; // offset = popup clock vs worker clock
+let state = { days: {}, archive: {}, settings: DEFAULT_SETTINGS, current: null, offset: 0 }; // offset = popup clock vs worker clock
 let range = 'today';
 let renderedOrder = '';
+let renderedDays = '';
 
 const $ = (id) => document.getElementById(id);
 
 // ---------- helpers ----------
-
-function dayKey(date) {
-  const d = new Date(date);
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
-function rangeKeys(r, days, now) {
-  if (r === 'all') return Object.keys(days);
-  const count = r === 'week' ? 7 : 1;
-  const d = new Date(now);
-  const keys = [];
-  for (let i = 0; i < count; i++) {
-    keys.push(dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - i)));
-  }
-  return keys;
-}
-
-function formatTime(ms) {
-  const total = Math.floor(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
-  if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
-  return `${s}s`;
-}
 
 function faviconUrl(domain) {
   const url = new URL(chrome.runtime.getURL('/_favicon/'));
@@ -55,13 +28,13 @@ function send(msg) {
 async function load() {
   const res = await send({ type: 'getData' });
   if (!res || res.error) throw new Error(res?.error || 'No response from background');
-  state = { days: res.days, current: res.current, offset: res.now - Date.now() };
+  state = { ...res, offset: res.now - Date.now() };
 }
 
 // Totals for the selected range, including the not-yet-saved live segment.
 function computeTotals() {
   const now = Date.now() + state.offset;
-  const totals = {};
+  const totals = range === 'all' ? { ...state.archive } : {};
   for (const key of rangeKeys(range, state.days, now)) {
     for (const [domain, ms] of Object.entries(state.days[key] || {})) {
       totals[domain] = (totals[domain] || 0) + ms;
@@ -108,7 +81,12 @@ function buildRow(domain, index) {
     dot.title = 'Counting now';
     name.append(dot);
   }
-  name.append(domain);
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = domain;
+  const limit = document.createElement('span');
+  limit.className = 'limit';
+  name.append(label, limit);
   const track = document.createElement('div');
   track.className = 'track';
   const bar = document.createElement('div');
@@ -122,7 +100,7 @@ function buildRow(domain, index) {
   const remove = document.createElement('button');
   remove.className = 'remove';
   remove.textContent = '✕';
-  remove.title = `Clear ${domain} for ${RANGE_LABELS[range]}`;
+  remove.ariaLabel = remove.title = `Clear ${domain} for ${RANGE_LABELS[range]}`;
   remove.addEventListener('click', () =>
     confirmThen(`Clear ${domain} for ${RANGE_LABELS[range]}?`, { scope: 'site', domain, range })
   );
@@ -143,13 +121,87 @@ function render() {
     renderedOrder = order;
   }
 
+  renderChart();
+
   // Update times and bars in place so hover/focus aren't lost every second.
   const max = top[0]?.[1] || 1;
-  top.forEach(([, ms], i) => {
+  top.forEach(([domain, ms], i) => {
     const row = list.children[i];
+    const limit = range === 'today' ? state.settings.limits[domain] : 0; // limits are per day
+    const over = !!limit && ms >= limit * 60_000;
+    row.classList.toggle('over', over);
+    row.querySelector('.limit').textContent = limit ? `${over ? 'over ' : ''}${formatMinutes(limit)} limit` : '';
     row.querySelector('.time').textContent = formatTime(ms);
     row.querySelector('.bar').style.width = `${Math.max(2, (ms / max) * 100)}%`;
   });
+}
+
+// One bar per day for the last 7 days, oldest on the left.
+function renderChart() {
+  $('chart-box').hidden = range !== 'week';
+  if (range !== 'week') return;
+
+  const now = Date.now() + state.offset;
+  const keys = rangeKeys('week', state.days, now).reverse();
+  const totals = keys.map((key) => Object.values(state.days[key] || {}).reduce((a, b) => a + b, 0));
+  if (state.current) totals[6] += Math.max(0, now - state.current.start);
+
+  const chart = $('chart');
+  if (renderedDays !== keys.join()) {
+    chart.replaceChildren(...keys.map(buildDay));
+    renderedDays = keys.join();
+  }
+  const max = Math.max(...totals);
+  const peak = totals.indexOf(max);
+  totals.forEach((ms, i) => {
+    const day = chart.children[i];
+    day.dataset.time = formatTime(ms);
+    day.ariaLabel = `${day.dataset.date}: ${formatTime(ms)}`;
+    // 46px leaves room for the label on the highest bar.
+    day.querySelector('.column').style.height = ms >= 1000 ? `${Math.max(2, (ms / max) * 46)}px` : '0';
+    day.querySelector('.peak').textContent = i === peak && ms >= 1000 ? formatTime(ms) : '';
+  });
+  if (tipDay) showTip(tipDay);
+}
+
+function buildDay(key, i) {
+  const [y, m, d] = key.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  const li = document.createElement('li');
+  li.className = i === 6 ? 'day today' : 'day';
+  li.tabIndex = 0;
+  li.dataset.date = date.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'short' });
+  const plot = document.createElement('div');
+  plot.className = 'plot';
+  const peak = document.createElement('span');
+  peak.className = 'peak';
+  const column = document.createElement('div');
+  column.className = 'column';
+  plot.append(peak, column);
+  const weekday = document.createElement('div');
+  weekday.className = 'weekday';
+  weekday.textContent = i === 6 ? 'Today' : date.toLocaleDateString('en', { weekday: 'short' });
+  li.append(plot, weekday);
+  for (const e of ['mouseenter', 'focus']) li.addEventListener(e, () => showTip(li));
+  for (const e of ['mouseleave', 'blur']) li.addEventListener(e, hideTip);
+  return li;
+}
+
+let tipDay = null;
+
+function showTip(day) {
+  tipDay = day;
+  const tip = $('tip');
+  tip.textContent = `${day.dataset.date}: ${day.dataset.time}`;
+  tip.hidden = false;
+  const half = tip.offsetWidth / 2;
+  const mid = day.offsetLeft + day.offsetWidth / 2;
+  tip.style.left = `${Math.min(Math.max(mid, half), $('chart').offsetWidth - half)}px`;
+}
+
+function hideTip() {
+  tipDay = null;
+  $('tip').hidden = true;
 }
 
 // ---------- reset ----------
@@ -160,12 +212,14 @@ function confirmThen(text, resetMsg) {
   pendingReset = resetMsg;
   $('confirm-text').textContent = text;
   $('confirm').hidden = false;
+  $('actions').hidden = true;
   $('confirm-no').focus();
 }
 
 function closeConfirm() {
   pendingReset = null;
   $('confirm').hidden = true;
+  $('actions').hidden = false;
 }
 
 $('confirm-no').addEventListener('click', closeConfirm);
@@ -191,13 +245,20 @@ $('reset-all').addEventListener('click', () =>
 document.querySelectorAll('.ranges button').forEach((btn) => {
   btn.addEventListener('click', () => {
     range = btn.dataset.range;
-    document.querySelectorAll('.ranges button').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.ranges button').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.ariaPressed = String(b === btn);
+    });
     closeConfirm();
     render();
   });
 });
 
 // ---------- start ----------
+
+$('open-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+chrome.runtime.connect({ name: 'popup' }); // tells the timer when the popup closes
 
 (async () => {
   try {
