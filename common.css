@@ -52,4 +52,5 @@ button:hover { background: var(--hover); }
 
 .danger { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
 .danger:hover { background: var(--danger-fill); filter: brightness(1.1); }
+.credit { margin: 8px 0 0; text-align: center; font-size: 11px; color: var(--muted); }
 .danger-text { color: var(--danger); }

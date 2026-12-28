@@ -28,7 +28,7 @@ try {
   const swTarget = await until(async () => (await cdp('Target.getTargets')).targetInfos.find((t) => t.type === 'service_worker' && t.url.includes(c.extId)));
   const sw = await c.attach(swTarget.targetId);
   const inSw = (e) => evalIn(sw, e);
-  ok('service worker starts', (await inSw('chrome.runtime.getManifest().version')) === '1.1.0');
+  ok('service worker starts', (await inSw('chrome.runtime.getManifest().version')) === JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'))).version);
   ok('idle check works in this Chrome', ['active', 'idle', 'locked'].includes(await inSw('chrome.idle.queryState(60)')));
   // The rest must not depend on whether someone is using this computer.
   await inSw(`chrome.idle.queryState = async () => 'active'; 0`);
@@ -76,6 +76,8 @@ try {
   ok('top 10 only', (await evalIn(p, `document.querySelectorAll('.row').length`)) === 10);
   ok('limit reached is marked', (await evalIn(p, `[...document.querySelectorAll('.row')].slice(0, 2).map(r => [r.classList.contains('over'), r.querySelector('.limit').textContent]).join()`)) === 'true,over 1h limit,false,1h 30m limit');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 360, height: 600, deviceScaleFactor: 2, mobile: false }, p);
+  const credit = `document.querySelector('.credit')?.textContent === 'Experimented by 53Z4N' && document.querySelector('.credit').offsetHeight > 0`;
+  ok('credit in the popup', await evalIn(p, credit));
   ok('chart hidden for today', await evalIn(p, `$('chart-box').hidden`));
   await shot(p, 'popup-today', 360, 600);
   await evalIn(p, `document.querySelector('[data-range=week]').click()`);
@@ -113,8 +115,9 @@ try {
   ok('limit removed', await message(/github\.com removed/));
   await evalIn(o, `$('idle').value = '300'; $('idle').dispatchEvent(new Event('change'))`);
   ok('pause time saved', (await message(/^Pause time saved/)) && (await inSw('getSettings().then(s => s.idleSeconds)')) === 300);
-  await shot(o, 'settings', 900, 760);
-  await shot(o, 'settings-dark', 900, 760, true);
+  ok('credit in the settings', await evalIn(o, credit));
+  await shot(o, 'settings', 900, 860);
+  await shot(o, 'settings-dark', 900, 860, true);
 
   // Backup: save the real file, wipe everything, restore it through the file picker.
   const before = await inSw('chrome.storage.local.get(["days","archive","settings"]).then(JSON.stringify)');
