@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Website Time Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Time on websites</h1>
+    <div class="total"><span id="total">0s</span> total</div>
+  </header>
+
+  <nav class="ranges" role="tablist">
+    <button role="tab" data-range="today" class="active">Today</button>
+    <button role="tab" data-range="week">Last 7 days</button>
+    <button role="tab" data-range="all">All time</button>
+  </nav>
+
+  <ol id="list"></ol>
+  <p id="empty" hidden>No time recorded yet. Browse a little and check back.</p>
+
+  <div id="confirm" hidden>
+    <span id="confirm-text"></span>
+    <div class="confirm-buttons">
+      <button id="confirm-no" class="ghost">Cancel</button>
+      <button id="confirm-yes" class="danger">Clear</button>
+    </div>
+  </div>
+
+  <footer>
+    <button id="reset-today" class="ghost">Reset today</button>
+    <button id="reset-all" class="ghost danger-text">Reset everything</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

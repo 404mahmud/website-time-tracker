@@ -1,0 +1,23 @@
+# Publishes a release when a version tag such as v1.0.0 is pushed.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches manifest.json
+        run: test "v$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+      - name: Build the ZIP (extension files only)
+        run: git archive --format=zip --prefix=TimeTracker/ -o TimeTracker.zip HEAD manifest.json README.md *.html *.js *.css icons
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" TimeTracker.zip --verify-tag --title "Website Time Tracker $GITHUB_REF_NAME" "$@"
