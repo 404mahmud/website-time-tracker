@@ -153,3 +153,7 @@ git push origin main v1.2.0
 GitHub then builds `TimeTracker.zip` and publishes the release. It stops if the tag and `manifest.json` don't match.
 
 </details>
+
+## Licence
+
+[MIT](LICENSE). You are free to use, change and share this project, as long as you keep the copyright notice.

@@ -13,7 +13,7 @@ jobs:
       - name: Check that the tag matches manifest.json
         run: test "v$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
       - name: Build the ZIP (extension files only)
-        run: git archive --format=zip --prefix=TimeTracker/ -o TimeTracker.zip HEAD manifest.json README.md *.html *.js *.css icons
+        run: git archive --format=zip --prefix=TimeTracker/ -o TimeTracker.zip HEAD manifest.json README.md LICENSE *.html *.js *.css icons
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
